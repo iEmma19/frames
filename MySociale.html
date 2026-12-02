@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,14 +21,38 @@ html, body {
     background: #05090f;
 }
 
+/* ═══ Aurora boreală (în loc de imaginea de fundal) ═══ */
 #bgPhoto {
     position: fixed; inset: 0; z-index: 0;
-    background: url("https://xatimg.com/image/G2qhwG3vl95c.png") center/cover no-repeat;
+    background: linear-gradient(180deg, #020610 0%, #051428 35%, #082040 65%, #0a2a50 100%);
+}
+#bgAurora {
+    position: fixed; inset: -15%; z-index: 0;
+    pointer-events: none; opacity: .82;
+    filter: blur(55px); transform: translateZ(0);
+}
+#bgAurora span { position: absolute; border-radius: 50%; will-change: transform; }
+.aur1 { left: 0%; top: -5%; width: 50vw; height: 55vh; background: radial-gradient(circle, #2d8f5a, transparent 65%); animation: aurD1 20s ease-in-out infinite; }
+.aur2 { right: 5%; top: -8%; width: 45vw; height: 50vh; background: radial-gradient(circle, #3aa882, transparent 65%); animation: aurD2 24s ease-in-out infinite; }
+.aur3 { left: 28%; top: -12%; width: 55vw; height: 50vh; background: radial-gradient(circle, #4d7ec9, transparent 65%); animation: aurD3 28s ease-in-out infinite; }
+.aur4 { right: 12%; top: 2%; width: 42vw; height: 48vh; background: radial-gradient(circle, #7a4b9e, transparent 65%); animation: aurD4 22s ease-in-out infinite; }
+.aur5 { left: 8%; top: 8%; width: 38vw; height: 42vh; background: radial-gradient(circle, #2d6f8f, transparent 65%); animation: aurD1 26s ease-in-out infinite reverse; }
+.aur6 { left: 45%; top: -5%; width: 40vw; height: 45vh; background: radial-gradient(circle, #45c98a, transparent 60%); animation: aurD2 30s ease-in-out infinite reverse; }
+@keyframes aurD1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%,-4%) scale(1.08); } }
+@keyframes aurD2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-5%,3%) scale(1.1); } }
+@keyframes aurD3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(4%,5%) scale(1.05); } }
+@keyframes aurD4 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-7%,-3%) scale(1.12); } }
+#bgStars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+    background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px), radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px);
+    background-size: 90px 90px, 140px 140px;
+    background-position: 0 0, 45px 70px;
 }
 #bgOverlay {
     position: fixed; inset: 0; z-index: 1;
-    background: radial-gradient(circle at 50% 0%, rgba(12,19,37,.15), rgba(8,13,24,.78) 55%, rgba(8,13,24,.92));
+    background: radial-gradient(circle at 50% 35%, rgba(5,10,20,.08), rgba(4,8,16,.5) 60%, rgba(2,5,11,.72));
 }
+@media (prefers-reduced-motion: reduce) { #bgAurora span { animation: none; } }
 
 /* Zăpadă care cade: un singur canvas */
 #snow {
@@ -156,7 +180,7 @@ h1.logo-text {
 @media (prefers-reduced-motion: reduce) { .xl { animation: none; } }
 
 /* ═══ Ghirlanda de sus: cablu arc + becuri care clipesc (ca în FRAMES_single) ═══ */
-.xm-top { position: fixed; top: 0; left: 0; width: 100%; height: 80px; pointer-events: none; z-index: 5; }
+.xm-top { position: fixed; top: 0; left: 0; width: 100%; height: 150px; pointer-events: none; z-index: 5; }
 .xm-top svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .xm-top svg path { fill: none; stroke: #1f4a3a; stroke-width: 2.2; stroke-linecap: round; }
 .xm-bulb { position: absolute; top: var(--by); left: var(--bx); width: 9px; height: 15px; border-radius: 45% 45% 50% 50%; background: var(--bc); color: var(--bc); box-shadow: 0 0 10px currentColor, 0 0 18px currentColor; transform: translateX(-50%); }
@@ -176,12 +200,17 @@ h1.logo-text {
 </head>
 <body>
 <div id="bgPhoto"></div>
+<div id="bgStars" aria-hidden="true"></div>
+<div id="bgAurora" aria-hidden="true">
+    <span class="aur1"></span><span class="aur2"></span><span class="aur3"></span>
+    <span class="aur4"></span><span class="aur5"></span><span class="aur6"></span>
+</div>
 <div id="bgOverlay"></div>
 <canvas id="xm" aria-hidden="true"></canvas><div id="xmimg" aria-hidden="true"></div>
 <div id="xls" aria-hidden="true"></div>
 
 <div class="xm-top" id="xmTop" aria-hidden="true">
-    <svg viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 5 Q500 135 1000 5"/></svg>
+    <svg viewBox="0 0 1000 150" preserveAspectRatio="none"><path d="M0 8 Q500 250 1000 8"/></svg>
 </div>
 
 <div class="xm-santa" aria-hidden="true">
@@ -228,8 +257,8 @@ h1.logo-text {
 <div class="scene">
     <div class="logo-area">
         <div class="eyebrow">International Room</div>
-        <h1 class="logo-text">MySociale<canvas class="logo-snow-cap" aria-hidden="true"></canvas><canvas class="snowman" aria-hidden="true"></canvas></h1>
-        <div class="logo-sub">MySociale.Net</div>
+        <h1 class="logo-text">MyMySociale<canvas class="logo-snow-cap" aria-hidden="true"></canvas><canvas class="snowman" aria-hidden="true"></canvas></h1>
+        <div class="logo-sub">MyMySociale.Net</div>
     </div>
 
     <aside class="rules-panel">
@@ -249,7 +278,7 @@ h1.logo-text {
                 <a class="lang-btn" href="#" data-lang="it">IT</a>
                 <a class="lang-btn" href="#" data-lang="es">ES</a>
             </div>
-            <div class="rule-credit">© SOCIALE</div>
+            <div class="rule-credit">© MySociale</div>
         </div>
     </aside>
 </div>
@@ -518,7 +547,7 @@ applyRulesLang("en");
     }
 
     /* =====================================================
-       2) ZĂPADA ADUNATĂ pe "Sociale" și pe panoul Rules
+       2) ZĂPADA ADUNATĂ pe "MySociale" și pe panoul Rules
        ===================================================== */
     var DPR = Math.min(window.devicePixelRatio || 1, 2);
     var SNOW_DURATION = 50000;       // cât durează până se adună toată zăpada
@@ -1282,7 +1311,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         return cv.getContext("2d");
     }
 
-    /* ---------- titlul "Sociale" ---------- */
+    /* ---------- titlul "MySociale" ---------- */
     var logo = null, E = 4;
 
     function buildLogo() {
@@ -1305,7 +1334,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         o.font = "600 " + fs + 'px "Playfair Display", serif';
         o.textBaseline = "alphabetic";
         o.fillStyle = "#000";
-        var m = o.measureText("MySociale");
+        var m = o.measureText("MyMySociale");
         var A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent;
         if (!(A > 0)) { A = fs * 1.082; D = fs * 0.251; }
         var base = (L - (A + D)) / 2 + A;
@@ -1316,7 +1345,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
             offX = rg.getBoundingClientRect().left - h1.getBoundingClientRect().left;
         } catch (e) { offX = 0; }
         placeSnowman(h1, fs, offX, base);
-        o.fillText("MySociale", offX, padT + base);
+        o.fillText("MyMySociale", offX, padT + base);
         var data = o.getImageData(0, 0, Wd, hh).data;
 
         var tops = new Array(Wd), x, y;
@@ -1471,7 +1500,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         if (any) lastWipe = performance.now();
         return any;
     }
-    /* ștergerea zăpezii pe panoul Rules – aceeași logică ca pe titlul Sociale */
+    /* ștergerea zăpezii pe panoul Rules – aceeași logică ca pe titlul MySociale */
     function wipeRulesPoint(px, py, R, vx, vpX, vpY) {
         if (!rules) return false;
         var any = false, rl = rules;
@@ -1778,7 +1807,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     }
 
     if (document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load('600 64px "Playfair Display"', "MySociale"), document.fonts.ready]).then(init, init);
+        Promise.all([document.fonts.load('600 64px "Playfair Display"', "MyMySociale"), document.fonts.ready]).then(init, init);
         setTimeout(init, 3000);
     } else {
         window.addEventListener("load", init);
@@ -1846,20 +1875,18 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         /* personaje */
         var u = S;
         var items = mob ? [
-            [0.5, "big", 0.36],
             [0.84, "bear", 0.14],
             [0.36, "gift", 0.06, ["#3f7be0", "#2a5cbd"], "#ffd24d"],
-            [0.7, "gift", 0.07, ["#d9343f", "#b32030"], "#ffffff"],
+            [0.2, "gift", 0.07, ["#d9343f", "#b32030"], "#ffffff"],
+            [0.7, "big", 0.34],
             [0.06, "small", 0.1]
         ] : [
             [0.17, "bear", 0.15, "#d9343f"],
             [0.235, "cub", 0.095, "#2f9e5e"],
             [0.395, "gift", 0.06, ["#3f7be0", "#2a5cbd"], "#ffd24d"],
             [0.425, "gift", 0.045, ["#2f9e5e", "#1f7a45"], "#ffffff"],
-            [0.54, "big", 0.4],
-            [0.635, "gift", 0.07, ["#d9343f", "#b32030"], "#ffffff"],
-            [0.945, "small", 0.12, "top"],
-            [0.7, "bear", 0.15, "#3f7be0", true]
+            [0.55, "gift", 0.07, ["#d9343f", "#b32030"], "#ffffff"],
+            [0.7, "big", 0.38]
         ];
         items.sort(function (a, b) { return a[2] - b[2]; });
         for (var i = 0; i < items.length; i++) {
@@ -1891,6 +1918,13 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
                 ctx.stroke();
                 /* cablu pe cap (cerc) */
                 cableArc(x, y - F * 0.58, F * 0.215, F * 0.04, 0, 6.2832);
+                /* cablu orizontal zigzag pe pălărie (pentru steaua de 4 becuri) */
+                ctx.beginPath();
+                ctx.moveTo(x - F * 0.15, y - F * 0.66);
+                ctx.lineTo(x - F * 0.05, y - F * 0.648);
+                ctx.lineTo(x + F * 0.05, y - F * 0.66);
+                ctx.lineTo(x + F * 0.15, y - F * 0.648);
+                ctx.stroke();
                 /* ghirlande de luminițe pe corp și cap */
                 var gi = 0;
                 function arc(cx, cy, rx, ry, a0, a1, n) {
@@ -1981,7 +2015,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     for (var i = 0; i < N; i++) {
         var t = (i + 0.5) / N;
         var x = t * 100;                                   /* poziție X în % */
-        var y = 5 + 260 * t * (1 - t);                     /* arc: 5px la margini, ~70px la centru */
+        var y = 8 + 480 * t * (1 - t);                     /* arc mai lasat: 8px la margini, ~128px la centru */
         var b = document.createElement("span");
         b.className = "xm-bulb" + ((i + 1) % 6 === 0 ? " blink" : "");
         b.style.setProperty("--bx", x + "%");
