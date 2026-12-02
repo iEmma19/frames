@@ -257,8 +257,8 @@ h1.logo-text {
 <div class="scene">
     <div class="logo-area">
         <div class="eyebrow">International Room</div>
-        <h1 class="logo-text">MyMySociale<canvas class="logo-snow-cap" aria-hidden="true"></canvas><canvas class="snowman" aria-hidden="true"></canvas></h1>
-        <div class="logo-sub">MyMySociale.Net</div>
+        <h1 class="logo-text">MySociale<canvas class="logo-snow-cap" aria-hidden="true"></canvas><canvas class="snowman" aria-hidden="true"></canvas></h1>
+        <div class="logo-sub">MySociale.Net</div>
     </div>
 
     <aside class="rules-panel">
@@ -1334,7 +1334,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         o.font = "600 " + fs + 'px "Playfair Display", serif';
         o.textBaseline = "alphabetic";
         o.fillStyle = "#000";
-        var m = o.measureText("MyMySociale");
+        var m = o.measureText("MySociale");
         var A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent;
         if (!(A > 0)) { A = fs * 1.082; D = fs * 0.251; }
         var base = (L - (A + D)) / 2 + A;
@@ -1345,7 +1345,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
             offX = rg.getBoundingClientRect().left - h1.getBoundingClientRect().left;
         } catch (e) { offX = 0; }
         placeSnowman(h1, fs, offX, base);
-        o.fillText("MyMySociale", offX, padT + base);
+        o.fillText("MySociale", offX, padT + base);
         var data = o.getImageData(0, 0, Wd, hh).data;
 
         var tops = new Array(Wd), x, y;
@@ -1807,7 +1807,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     }
 
     if (document.fonts && document.fonts.load) {
-        Promise.all([document.fonts.load('600 64px "Playfair Display"', "MyMySociale"), document.fonts.ready]).then(init, init);
+        Promise.all([document.fonts.load('600 64px "Playfair Display"', "MySociale"), document.fonts.ready]).then(init, init);
         setTimeout(init, 3000);
     } else {
         window.addEventListener("load", init);
