@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MySociale - International Room</title>
+<title>Sociale - International Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
@@ -21,38 +21,108 @@ html, body {
     background: #05090f;
 }
 
-/* ═══ Aurora boreală (în loc de imaginea de fundal) ═══ */
+/* ═══ Aurora boreală realistă (perdele verticale ca la polul nord) ═══ */
 #bgPhoto {
     position: fixed; inset: 0; z-index: 0;
-    background: linear-gradient(180deg, #020610 0%, #051428 35%, #082040 65%, #0a2a50 100%);
+    background: linear-gradient(180deg, #01030a 0%, #030a18 30%, #061528 60%, #0a1f38 100%);
 }
+/* Perdele aurora: benzi verticale cu gradient verde→cyan→mov, cu blur și amestec */
 #bgAurora {
-    position: fixed; inset: -15%; z-index: 0;
-    pointer-events: none; opacity: .82;
-    filter: blur(55px); transform: translateZ(0);
+    position: fixed; top: -10%; left: -10%; width: 120%; height: 75%;
+    z-index: 0; pointer-events: none; mix-blend-mode: screen;
+    filter: blur(28px); transform: translateZ(0); opacity: .9;
 }
-#bgAurora span { position: absolute; border-radius: 50%; will-change: transform; }
-.aur1 { left: 0%; top: -5%; width: 50vw; height: 55vh; background: radial-gradient(circle, #2d8f5a, transparent 65%); animation: aurD1 20s ease-in-out infinite; }
-.aur2 { right: 5%; top: -8%; width: 45vw; height: 50vh; background: radial-gradient(circle, #3aa882, transparent 65%); animation: aurD2 24s ease-in-out infinite; }
-.aur3 { left: 28%; top: -12%; width: 55vw; height: 50vh; background: radial-gradient(circle, #4d7ec9, transparent 65%); animation: aurD3 28s ease-in-out infinite; }
-.aur4 { right: 12%; top: 2%; width: 42vw; height: 48vh; background: radial-gradient(circle, #7a4b9e, transparent 65%); animation: aurD4 22s ease-in-out infinite; }
-.aur5 { left: 8%; top: 8%; width: 38vw; height: 42vh; background: radial-gradient(circle, #2d6f8f, transparent 65%); animation: aurD1 26s ease-in-out infinite reverse; }
-.aur6 { left: 45%; top: -5%; width: 40vw; height: 45vh; background: radial-gradient(circle, #45c98a, transparent 60%); animation: aurD2 30s ease-in-out infinite reverse; }
-@keyframes aurD1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(6%,-4%) scale(1.08); } }
-@keyframes aurD2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-5%,3%) scale(1.1); } }
-@keyframes aurD3 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(4%,5%) scale(1.05); } }
-@keyframes aurD4 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-7%,-3%) scale(1.12); } }
+.aurora-curtain {
+    position: absolute; top: 0; bottom: 0; width: 18%;
+    background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(45,200,130,0) 5%,
+        rgba(60,220,150,0.45) 25%,
+        rgba(80,230,180,0.55) 45%,
+        rgba(100,200,220,0.4) 65%,
+        rgba(140,120,200,0.25) 85%,
+        transparent 100%);
+    transform-origin: bottom center;
+    will-change: transform, opacity;
+}
+.aur1 { left: 2%;  animation: aurWave1 14s ease-in-out infinite; }
+.aur2 { left: 18%; animation: aurWave2 18s ease-in-out infinite; }
+.aur3 { left: 34%; animation: aurWave1 16s ease-in-out infinite reverse; }
+.aur4 { left: 50%; animation: aurWave3 20s ease-in-out infinite; }
+.aur5 { left: 66%; animation: aurWave2 15s ease-in-out infinite reverse; }
+.aur6 { left: 82%; animation: aurWave1 22s ease-in-out infinite; }
+/* strat secundar — perdele mai subțiri, cyan/violet, pentru profunzime */
+.aurora-veil {
+    position: absolute; top: 5%; bottom: 0; width: 12%;
+    background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(120,220,200,0.3) 30%,
+        rgba(160,180,230,0.25) 60%,
+        transparent 100%);
+    mix-blend-mode: screen;
+}
+.av1 { left: 10%; animation: aurWave2 24s ease-in-out infinite; }
+.av2 { left: 42%; animation: aurWave3 19s ease-in-out infinite reverse; }
+.av3 { left: 74%; animation: aurWave1 26s ease-in-out infinite; }
+@keyframes aurWave1 {
+    0%,100% { transform: skewX(-6deg) scaleY(1) translateY(0); opacity: .75; }
+    33%     { transform: skewX(4deg) scaleY(1.08) translateY(-2%); opacity: .95; }
+    66%     { transform: skewX(-2deg) scaleY(0.95) translateY(1%); opacity: .6; }
+}
+@keyframes aurWave2 {
+    0%,100% { transform: skewX(5deg) scaleY(1.05) translateY(-1%); opacity: .7; }
+    50%     { transform: skewX(-7deg) scaleY(0.92) translateY(2%); opacity: 1; }
+}
+@keyframes aurWave3 {
+    0%,100% { transform: skewX(-3deg) scaleY(0.98); opacity: .8; }
+    50%     { transform: skewX(6deg) scaleY(1.1) translateY(-2%); opacity: .95; }
+}
+/* sclipire fină pe aurora (ca fluctuații reale) */
+#bgAurora::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(80,220,160,0.06) 80%, transparent 100%);
+    animation: aurPulse 7s ease-in-out infinite;
+}
+@keyframes aurPulse { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+/* ═══ Stele care clipesc + stele căzătoare (ca în codul de referință) ═══ */
 #bgStars {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
-    background-image: radial-gradient(rgba(255,255,255,.9) 1px, transparent 1px), radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px);
-    background-size: 90px 90px, 140px 140px;
-    background-position: 0 0, 45px 70px;
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+#bgStars .star { position: absolute; border-radius: 50%; background: #fff; }
+#bgStars .star.twinkle-slow { animation: twinkle 4s ease-in-out infinite; }
+#bgStars .star.twinkle-med { animation: twinkle 2.5s ease-in-out infinite; }
+#bgStars .star.twinkle-fast { animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle {
+    0%,100% { opacity: var(--base-opacity, 0.3); }
+    50%     { opacity: var(--peak-opacity, 1); }
+}
+#shootingStars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.shooting-star {
+    position: absolute; width: 80px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.85));
+    border-radius: 1px; opacity: 0; transform: rotate(35deg);
+    animation: shoot 1.2s ease-out forwards;
+}
+.shooting-star::before {
+    content: ""; position: absolute; right: 0; top: -1px;
+    width: 4px; height: 3px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 6px 2px rgba(200,210,255,0.6);
+}
+@keyframes shoot {
+    0%   { transform: rotate(var(--angle, 35deg)) translateX(0); opacity: 0; }
+    5%   { opacity: 1; }
+    70%  { opacity: 0.6; }
+    100% { transform: rotate(var(--angle, 35deg)) translateX(350px); opacity: 0; }
 }
 #bgOverlay {
     position: fixed; inset: 0; z-index: 1;
     background: radial-gradient(circle at 50% 35%, rgba(5,10,20,.08), rgba(4,8,16,.5) 60%, rgba(2,5,11,.72));
 }
-@media (prefers-reduced-motion: reduce) { #bgAurora span { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+    .aurora-curtain, .aurora-veil, #bgAurora::after { animation: none; }
+    #bgStars .star { animation: none; }
+}
 
 /* Zăpadă care cade: un singur canvas */
 #snow {
@@ -201,9 +271,17 @@ h1.logo-text {
 <body>
 <div id="bgPhoto"></div>
 <div id="bgStars" aria-hidden="true"></div>
+<div id="shootingStars" aria-hidden="true"></div>
 <div id="bgAurora" aria-hidden="true">
-    <span class="aur1"></span><span class="aur2"></span><span class="aur3"></span>
-    <span class="aur4"></span><span class="aur5"></span><span class="aur6"></span>
+    <div class="aurora-curtain aur1"></div>
+    <div class="aurora-curtain aur2"></div>
+    <div class="aurora-curtain aur3"></div>
+    <div class="aurora-curtain aur4"></div>
+    <div class="aurora-curtain aur5"></div>
+    <div class="aurora-curtain aur6"></div>
+    <div class="aurora-veil av1"></div>
+    <div class="aurora-veil av2"></div>
+    <div class="aurora-veil av3"></div>
 </div>
 <div id="bgOverlay"></div>
 <canvas id="xm" aria-hidden="true"></canvas><div id="xmimg" aria-hidden="true"></div>
@@ -278,7 +356,7 @@ h1.logo-text {
                 <a class="lang-btn" href="#" data-lang="it">IT</a>
                 <a class="lang-btn" href="#" data-lang="es">ES</a>
             </div>
-            <div class="rule-credit">© MySociale</div>
+            <div class="rule-credit">© SOCIALE</div>
         </div>
     </aside>
 </div>
@@ -547,7 +625,7 @@ applyRulesLang("en");
     }
 
     /* =====================================================
-       2) ZĂPADA ADUNATĂ pe "MySociale" și pe panoul Rules
+       2) ZĂPADA ADUNATĂ pe "Sociale" și pe panoul Rules
        ===================================================== */
     var DPR = Math.min(window.devicePixelRatio || 1, 2);
     var SNOW_DURATION = 50000;       // cât durează până se adună toată zăpada
@@ -1311,7 +1389,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         return cv.getContext("2d");
     }
 
-    /* ---------- titlul "MySociale" ---------- */
+    /* ---------- titlul "Sociale" ---------- */
     var logo = null, E = 4;
 
     function buildLogo() {
@@ -1500,7 +1578,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         if (any) lastWipe = performance.now();
         return any;
     }
-    /* ștergerea zăpezii pe panoul Rules – aceeași logică ca pe titlul MySociale */
+    /* ștergerea zăpezii pe panoul Rules – aceeași logică ca pe titlul Sociale */
     function wipeRulesPoint(px, py, R, vx, vpX, vpY) {
         if (!rules) return false;
         var any = false, rl = rules;
@@ -1886,7 +1964,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
             [0.395, "gift", 0.06, ["#3f7be0", "#2a5cbd"], "#ffd24d"],
             [0.425, "gift", 0.045, ["#2f9e5e", "#1f7a45"], "#ffffff"],
             [0.55, "gift", 0.07, ["#d9343f", "#b32030"], "#ffffff"],
-            [0.7, "big", 0.38]
+            [0.66, "big", 0.38]
         ];
         items.sort(function (a, b) { return a[2] - b[2]; });
         for (var i = 0; i < items.length; i++) {
@@ -1918,13 +1996,6 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
                 ctx.stroke();
                 /* cablu pe cap (cerc) */
                 cableArc(x, y - F * 0.58, F * 0.215, F * 0.04, 0, 6.2832);
-                /* cablu orizontal zigzag pe pălărie (pentru steaua de 4 becuri) */
-                ctx.beginPath();
-                ctx.moveTo(x - F * 0.15, y - F * 0.66);
-                ctx.lineTo(x - F * 0.05, y - F * 0.648);
-                ctx.lineTo(x + F * 0.05, y - F * 0.66);
-                ctx.lineTo(x + F * 0.15, y - F * 0.648);
-                ctx.stroke();
                 /* ghirlande de luminițe pe corp și cap */
                 var gi = 0;
                 function arc(cx, cy, rx, ry, a0, a1, n) {
@@ -1945,9 +2016,6 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
                 for (var q2 = 0; q2 < 7; q2++) {
                     var a2 = q2 / 6 * 6.28;
                     bulb(x + Math.cos(a2) * F * 0.215, y - F * 0.7 + Math.sin(a2) * F * 0.04 + F * 0.12, gi % 3, (gi + 2) % 5); gi++;
-                }
-                for (var r = 0; r < 4; r++) {                                      /* cap de brad: stea mică pe pălărie */
-                    bulb(x - F * 0.15 + r * F * 0.1, y - F * 0.66 + (r % 2) * F * 0.012, gi % 3, (gi * 4) % 5); gi++;
                 }
             }
         }
@@ -2025,6 +2093,68 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         frag.appendChild(b);
     }
     cont.appendChild(frag);
+})();
+</script>
+
+<script>
+/* ═══ Stele care clipesc + stele căzătoare (ca în codul de referință) ═══ */
+(function () {
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var starsEl = document.getElementById("bgStars");
+    if (!starsEl) return;
+    var twinkleClasses = ["twinkle-slow", "twinkle-med", "twinkle-fast"];
+    var STAR_COUNT = 220;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < STAR_COUNT; i++) {
+        var s = document.createElement("div");
+        s.className = "star";
+        var size = Math.random() < 0.6 ? 1 : (Math.random() < 0.75 ? 1.5 : 2.5);
+        s.style.width = size + "px";
+        s.style.height = size + "px";
+        s.style.top = (Math.random() * 75) + "%";        /* doar în jumătatea de sus (cer) */
+        s.style.left = (Math.random() * 100) + "%";
+        var baseOp = 0.15 + Math.random() * 0.3;
+        s.style.setProperty("--base-opacity", baseOp);
+        s.style.setProperty("--peak-opacity", Math.min(baseOp + 0.5 + Math.random() * 0.3, 1));
+        if (!reduce && Math.random() < 0.6) {
+            s.classList.add(twinkleClasses[Math.floor(Math.random() * 3)]);
+            s.style.animationDelay = (Math.random() * 6) + "s";
+        } else {
+            s.style.opacity = baseOp;
+        }
+        if (size >= 2) {
+            s.style.boxShadow = "0 0 " + (2 + Math.random() * 3) + "px rgba(180,190,255,0.45)";
+        }
+        frag.appendChild(s);
+    }
+    starsEl.appendChild(frag);
+
+    /* stele căzătoare ocazionale */
+    if (reduce) return;
+    var shootEl = document.getElementById("shootingStars");
+    if (!shootEl) return;
+    function spawnShootingStar() {
+        var el = document.createElement("div");
+        el.className = "shooting-star";
+        el.style.top = (3 + Math.random() * 45) + "%";
+        el.style.left = (5 + Math.random() * 80) + "%";
+        var angle = 25 + Math.random() * 30;
+        el.style.setProperty("--angle", angle + "deg");
+        el.style.transform = "rotate(" + angle + "deg)";
+        el.style.width = (60 + Math.random() * 60) + "px";
+        shootEl.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.remove(); }, 1500);
+    }
+    function scheduleShoot() {
+        var delay = 3000 + Math.random() * 5000;
+        setTimeout(function () { spawnShootingStar(); scheduleShoot(); }, delay);
+    }
+    function scheduleShoot2() {
+        var delay = 4000 + Math.random() * 7000;
+        setTimeout(function () { spawnShootingStar(); scheduleShoot2(); }, delay);
+    }
+    setTimeout(function () { spawnShootingStar(); scheduleShoot(); }, 1500 + Math.random() * 1500);
+    setTimeout(function () { spawnShootingStar(); scheduleShoot2(); }, 3000 + Math.random() * 2000);
 })();
 </script>
 
