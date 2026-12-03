@@ -311,6 +311,29 @@ h1.logo-text {
 @keyframes xmWave { 0%, 100%, 55% { transform: rotate(0); } 65%, 85% { transform: rotate(-16deg); } 75%, 95% { transform: rotate(8deg); } }
 
 @media (prefers-reduced-motion: reduce) { .xm-bulb.blink { animation: none; } .xm-santa-arm { animation: none; } }
+
+/* ═══ Optimizare: aurora fără blur și blend (marginile moi vin din gradient) ═══ */
+#bgAurora { filter: none; mix-blend-mode: normal; transform: none; }
+#bgAurora::after, .aurora-veil { display: none; }
+.aurora-curtain {
+    width: 30%; will-change: auto;
+    background: radial-gradient(closest-side, rgba(75,230,170,.6), rgba(100,200,220,.3) 55%, transparent);
+}
+.xm-santa svg { filter: none; }
+
+/* ═══ ECO: pagină complet statică ═══ */
+html.eco-on *:not(.eco-flake), html.eco-on *::before, html.eco-on *::after { animation: none !important; transition: none !important; }
+html.eco-on #snow, html.eco-on #shootingStars { display: none !important; }
+html.eco-on #bgStars .star { box-shadow: none !important; }
+/* când panoul Rules e ascuns (telefon), butonul ECO stă în colț */
+.eco-btn.eco-float { position: fixed; left: 10px; bottom: 10px; margin: 0; z-index: 20; padding: 8px 12px; }
+/* ═══ Fulgi în ECO: doar CSS (fără JavaScript pe cadru, fără canvas), mișcare în pași ═══ */
+.eco-flake {
+    animation: ecoFall 15s linear infinite;
+    position: fixed; top: -30px; z-index: 12; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20' stroke='white' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M0-8V8M-7-4L7 4M-7 4L7-4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@keyframes ecoFall { from { transform: translate3d(0,0,0); } to { transform: translate3d(var(--dx), calc(100vh + 60px), 0); } }
 </style>
 </head>
 <body>
@@ -318,6 +341,10 @@ h1.logo-text {
 /* ═══ Detectare dispozitiv low-power (funcționează și cu „versiune desktop” cerută) ═══ */
 (function () {
     if (window.LOW_POWER !== undefined) return;
+    var eco = false;
+    try { eco = localStorage.getItem("xm-eco") === "1"; } catch (e) {}
+    window.ECO = eco;
+    if (eco) document.documentElement.classList.add("eco-on");
     var hc = navigator.hardwareConcurrency || 0;     /* nuclee CPU */
     var dm = navigator.deviceMemory || 0;            /* GB RAM */
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -325,7 +352,7 @@ h1.logo-text {
     var touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
     var smallScreen = Math.min(screen.width, screen.height) < 700;  /* ecran fizic mic */
     /* Low-power dacă: touch+ecran mic, SAU ≤4 nuclee, SAU ≤4GB RAM, SAU save-data */
-    var lp = (touch && smallScreen) || (hc > 0 && hc <= 4) || (dm > 0 && dm <= 4) || saveData;
+    var lp = eco || (touch && smallScreen) || (hc > 0 && hc <= 4) || (dm > 0 && dm <= 4) || saveData;
     window.LOW_POWER = lp;
     if (lp) document.documentElement.classList.add("low-power");
 })();
@@ -588,7 +615,7 @@ applyRulesLang("en");
         for (var i = 0; i < COUNT; i++) flakes.push(make(true));
     }
     function spawn(x, y, r, vx, vy) {
-        if (reduce || chunks.length > 60) return;
+        if (reduce || window.ECO || chunks.length > 60) return;
         chunks.push({ x: x, y: y, r: r, vx: vx, vy: vy, life: 1.6 });
     }
     /* debris – particule mici de zăpadă împrăștiate la ștergere */
@@ -673,7 +700,7 @@ applyRulesLang("en");
     function stop() { running = false; cancelAnimationFrame(raf); clearTimeout(timerF); }
     function sync() { (onScreen && !document.hidden) ? start() : stop(); }
 
-    if (!reduce) {
+    if (!reduce && !window.ECO) {
         initFall();
         sync();
         document.addEventListener("visibilitychange", sync);
@@ -1717,7 +1744,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         if (hitR || growR) drawRules(currentG);
         if (changed) {
             raf2 = 1;   // blochează kick() cât așteptăm
-            timer2 = setTimeout(function () { raf2 = requestAnimationFrame(logoTick); }, LITE ? 24 : 8);
+            timer2 = setTimeout(function () { raf2 = requestAnimationFrame(logoTick); }, LITE ? 50 : 32);
         }
         else if (dirty) timer2 = setTimeout(kick, document.hidden ? 1500 : (LITE ? 800 : 400));
     }
@@ -1914,8 +1941,8 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         if (started) return;
         started = true;
         buildLogo(); buildRules();
-        if (reduce) {
-            renderAll(1);
+        if (reduce || window.ECO) {
+            renderAll(1);   /* ECO: desenată o singură dată, fără ștergere */
         } else {
             t0 = performance.now();
             renderAll(0.08);
@@ -2184,7 +2211,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         var baseOp = 0.15 + Math.random() * 0.3;
         s.style.setProperty("--base-opacity", baseOp);
         s.style.setProperty("--peak-opacity", Math.min(baseOp + 0.5 + Math.random() * 0.3, 1));
-        if (!reduce && Math.random() < twinkleChance) {
+        if (!reduce && !window.ECO && Math.random() < twinkleChance) {
             s.classList.add(twinkleClasses[Math.floor(Math.random() * 3)]);
             s.style.animationDelay = (Math.random() * 6) + "s";
         } else {
@@ -2199,7 +2226,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     starsEl.appendChild(frag);
 
     /* stele căzătoare ocazionale — doar pe desktop (scump pe mobil) */
-    if (reduce || mob) return;
+    if (reduce || mob || window.ECO) return;
     var shootEl = document.getElementById("shootingStars");
     if (!shootEl) return;
     function spawnShootingStar() {
@@ -2255,33 +2282,52 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
 </script>
 
 <script>
-/* ═══ Buton ECO — comutare mod economie drastic (manual, cu memorare) ═══ */
+/* ═══ Buton ECO — salvează alegerea și reîncarcă pagina în modul ales ═══ */
 (function () {
     var btn = document.getElementById("ecoBtn");
     if (!btn) return;
-    /* restaurare preferință */
-    try {
-        if (localStorage.getItem("xm-eco") === "1") {
-            document.documentElement.classList.add("eco-on");
-            btn.querySelector(".eco-dot").style.background = "#7fe07f";
-        }
-    } catch (e) {}
-    function applyEco(on) {
-        var root = document.documentElement;
-        if (on) root.classList.add("eco-on"); else root.classList.remove("eco-on");
-        try { localStorage.setItem("xm-eco", on ? "1" : "0"); } catch (e) {}
-        /* oprește stelele căzătoare instant */
-        var ss = document.getElementById("shootingStars");
-        if (ss && on) ss.innerHTML = "";
-        /* reconstruiește scena de iarnă ca să reapară/să dispară becurile de pe omul de zăpadă */
-        if (window.__xmBuild) {
-            try { window.__xmBuild(); } catch (e) {}
-        }
+    var panel = document.querySelector(".rules-panel"), home = btn.parentNode;
+    function place() {
+        var hidden = getComputedStyle(panel).display === "none";
+        btn.classList.toggle("eco-float", hidden);
+        var target = hidden ? document.body : home;
+        if (btn.parentNode !== target) target.appendChild(btn);
     }
+    place();
+    window.addEventListener("resize", place);
+    btn.setAttribute("aria-pressed", window.ECO ? "true" : "false");
     btn.addEventListener("click", function () {
-        var on = !document.documentElement.classList.contains("eco-on");
-        applyEco(on);
+        try {
+            localStorage.setItem("xm-eco", window.ECO ? "0" : "1");
+            location.reload();
+        } catch (e) {   /* fără memorare: oprește măcar animațiile CSS și fulgii vizibili */
+            document.documentElement.classList.toggle("eco-on");
+        }
     });
+})();
+</script>
+
+<script>
+/* ═══ Fulgii din modul ECO ═══ */
+(function () {
+    if (!window.ECO || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 14; i++) {
+        var f = document.createElement("i");
+        var size = 8 + Math.random() * 10;
+        var dur = 10 + Math.random() * 10;                 /* secunde până jos */
+        f.className = "eco-flake";
+        f.setAttribute("aria-hidden", "true");
+        f.style.left = ((i + Math.random()) / 14 * 100) + "%";
+        f.style.width = f.style.height = size + "px";
+        f.style.opacity = 0.4 + Math.random() * 0.5;
+        f.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+        f.style.animationDuration = dur + "s";
+        f.style.animationDelay = (-Math.random() * dur) + "s";
+        f.style.animationTimingFunction = "steps(" + Math.round(dur * 20) + ")";   /* 20 pași pe secundă */
+        frag.appendChild(f);
+    }
+    document.body.appendChild(frag);
 })();
 </script>
 
