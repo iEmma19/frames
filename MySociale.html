@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sociale - International Room</title>
+<title>MySociale - International Room</title>
 <link rel="preconnect" href="https://fonts.googleapis.com/">
 <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
@@ -124,6 +124,52 @@ html, body {
     #bgStars .star { animation: none; }
 }
 
+/* ═══ Mod econom (activează pe dispozitive low-power, indiferent de „versiune desktop”) ═══ */
+html.low-power #bgAurora { filter: none; mix-blend-mode: normal; opacity: .55; height: 60%; }
+html.low-power .aurora-veil { display: none; }
+html.low-power .aur3, html.low-power .aur6 { display: none; }
+html.low-power .aurora-curtain { width: 30%; }
+html.low-power #bgAurora::after { display: none; }
+html.low-power #bgStars .star { box-shadow: none !important; }
+html.low-power .xm-bulb { box-shadow: 0 0 6px currentColor; }
+html.low-power .xm-bulb.blink { animation-duration: 4s; }
+html.low-power .xm-bulb { width: 7px; height: 12px; }
+html.low-power .xm-santa { width: 115px; right: 6px; bottom: 2%; }
+html.low-power .aurora-curtain, html.low-power .aurora-veil { animation-duration: 30s !important; }
+
+/* ═══ Mod ECO (buton manual) — oprește DOAR animațiile, păstrează culorile și luminozitatea ═══ */
+/* Fulgii de zăpadă rămân mereu porniți */
+html.eco-on #bgAurora,
+html.eco-on #bgAurora *,
+html.eco-on #bgStars .star,
+html.eco-on .xm-bulb.blink,
+html.eco-on .xm-santa-arm,
+html.eco-on .xl { animation: none !important; }
+html.eco-on #shootingStars { display: none; }
+/* Aurora: păstrează blur, mix-blend-mode, opacity și culorile — doar fără mișcare */
+/* (nu modificăm filter/opacity/height ca să rămână vizual identică) */
+
+/* Buton ECO — mic și frumos, lângă © MYSOCIALE */
+.eco-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-left: 8px;
+    border: 1px solid rgba(180,220,180,.25);
+    background: rgba(120,200,120,.08);
+    color: rgba(180,230,180,.75);
+    padding: 3px 8px; border-radius: 999px;
+    font-family: 'Outfit', sans-serif; font-size: .6rem; font-weight: 650;
+    letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer; line-height: 1;
+    transition: background .2s, color .2s, border-color .2s;
+    -webkit-user-select: none; user-select: none;
+}
+.eco-btn:hover { background: rgba(120,200,120,.18); color: #c8f0c8; border-color: rgba(180,230,180,.5); }
+html.eco-on .eco-btn {
+    background: rgba(120,200,120,.28); color: #e8ffe8;
+    border-color: rgba(180,230,180,.7);
+}
+.eco-btn .eco-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 4px currentColor; }
+
 /* Zăpadă care cade: un singur canvas */
 #snow {
     position: fixed; inset: 0; z-index: 12;
@@ -214,7 +260,7 @@ h1.logo-text {
     border-color: rgba(220,242,255,.62);
     color: #fff;
 }
-.rule-credit { text-align: right; font-size: .7rem; letter-spacing: 2px; color: rgba(255,255,255,.3); }
+.rule-credit { text-align: right; font-size: .7rem; letter-spacing: 2px; color: rgba(255,255,255,.3); display: flex; align-items: center; }
 
 /* Zăpada adunată (desenată din JS, urmărește forma reală a literelor / panoului) */
 .rules-snow-cap, .logo-snow-cap {
@@ -264,11 +310,26 @@ h1.logo-text {
 .xm-santa-arm { transform-box: fill-box; transform-origin: 20% 85%; animation: 3.8s ease-in-out infinite xmWave; }
 @keyframes xmWave { 0%, 100%, 55% { transform: rotate(0); } 65%, 85% { transform: rotate(-16deg); } 75%, 95% { transform: rotate(8deg); } }
 
-@media (max-width: 700px) { .xm-bulb { width: 7px; height: 12px; } .xm-santa { width: 115px; right: 6px; bottom: 2%; } }
 @media (prefers-reduced-motion: reduce) { .xm-bulb.blink { animation: none; } .xm-santa-arm { animation: none; } }
 </style>
 </head>
 <body>
+<script>
+/* ═══ Detectare dispozitiv low-power (funcționează și cu „versiune desktop” cerută) ═══ */
+(function () {
+    if (window.LOW_POWER !== undefined) return;
+    var hc = navigator.hardwareConcurrency || 0;     /* nuclee CPU */
+    var dm = navigator.deviceMemory || 0;            /* GB RAM */
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var saveData = !!(conn && conn.saveData);        /* user a cerut economie date */
+    var touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    var smallScreen = Math.min(screen.width, screen.height) < 700;  /* ecran fizic mic */
+    /* Low-power dacă: touch+ecran mic, SAU ≤4 nuclee, SAU ≤4GB RAM, SAU save-data */
+    var lp = (touch && smallScreen) || (hc > 0 && hc <= 4) || (dm > 0 && dm <= 4) || saveData;
+    window.LOW_POWER = lp;
+    if (lp) document.documentElement.classList.add("low-power");
+})();
+</script>
 <div id="bgPhoto"></div>
 <div id="bgStars" aria-hidden="true"></div>
 <div id="shootingStars" aria-hidden="true"></div>
@@ -356,7 +417,7 @@ h1.logo-text {
                 <a class="lang-btn" href="#" data-lang="it">IT</a>
                 <a class="lang-btn" href="#" data-lang="es">ES</a>
             </div>
-            <div class="rule-credit">© SOCIALE</div>
+            <div class="rule-credit">© MYSOCIALE<button class="eco-btn" id="ecoBtn" type="button" title="Mod economie baterie"><span class="eco-dot"></span>ECO</button></div>
         </div>
     </aside>
 </div>
@@ -422,7 +483,7 @@ applyRulesLang("en");
     "use strict";
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     /* LITE = telefon / cadru mic: mai puțini fulgi, FPS mai mic, fără gradiente per bulgăre */
-    var LITE = matchMedia("(hover: none) and (pointer: coarse)").matches || Math.min(screen.width, innerWidth) < 700;
+    var LITE = !!(window.LOW_POWER);   /* detectat devreme, funcționează și cu „versiune desktop” */
 
     /* =====================================================
        1) ZĂPADA CARE CADE (un singur canvas, sprite-uri)
@@ -1929,7 +1990,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     function build() {
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var W = window.innerWidth, H = window.innerHeight;
-        var mob = W < 700 || H > W * 1.2;
+        var mob = W < 700 || H > W * 1.2 || !!(window.LOW_POWER);
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         cv.style.width = W + "px"; cv.style.height = H + "px";
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -1978,6 +2039,7 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
                 put(ctx, x, y, F, window.__xmSnowman, { hat: kind, scarf: kind === "top" ? "#d9343f" : "#e0792f" });
             } else if (it[1] === "big") {
                 put(ctx, x, y, F, window.__xmSnowman, { hat: "top", scarf: "#d9343f" });
+                /* Becurile omului de zăpadă sunt desenate mereu (clipesc normal sau statice în modul ECO via CSS) */
                 /* cabluri verzi pentru ghirlande (ca în FRAMES_single) */
                 ctx.strokeStyle = "#1f4a3a"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
                 function cableArc(cx, cy, rx, ry, a0, a1) {
@@ -2004,16 +2066,17 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
                         bulb(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, gi % 3, (gi * 3 + 1) % 5); gi++;
                     }
                 }
-                var n1 = mob ? 7 : 10;
+                /* Pe mobil: mai puține becuri în arcuri și eliminăm spirala verticală + cercul de pe cap */
+                var n1 = mob ? 4 : 10;
                 arc(x, y - F * 0.27, F * 0.27, F * 0.1, 0.1, 3.04, n1);          /* ghirlandă peste burtă */
                 arc(x, y - F * 0.17, F * 0.25, F * 0.09, 0.15, 2.99, n1 - 1);
-                arc(x, y - F * 0.37, F * 0.255, F * 0.08, 0.1, 3.04, n1);
-                /* ghirlandă pe lungime în jurul corpului */
-                for (var q = 0; q < 6; q++) {
+                if (!mob) arc(x, y - F * 0.37, F * 0.255, F * 0.08, 0.1, 3.04, n1);   /* al 3-lea arc doar pe desktop */
+                /* ghirlandă pe lungime în jurul corpului — doar desktop */
+                if (!mob) for (var q = 0; q < 6; q++) {
                     var t = q / 5;
                     bulb(x + Math.sin(t * 6.3) * F * 0.26 * 0.9, y - F * (0.06 + t * 0.4), gi % 3, (gi * 2) % 5); gi++;
                 }
-                for (var q2 = 0; q2 < 7; q2++) {
+                if (!mob) for (var q2 = 0; q2 < 7; q2++) {
                     var a2 = q2 / 6 * 6.28;
                     bulb(x + Math.cos(a2) * F * 0.215, y - F * 0.7 + Math.sin(a2) * F * 0.04 + F * 0.12, gi % 3, (gi + 2) % 5); gi++;
                 }
@@ -2078,14 +2141,16 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
 (function () {
     var cont = document.getElementById("xmTop");
     if (!cont) return;
+    var mob = !!(window.LOW_POWER);
     var colors = ["#f1cc7d", "#e6858d", "#a6e7d2", "#a8dafa"];
-    var N = 36, frag = document.createDocumentFragment();
+    var N = mob ? 18 : 36, frag = document.createDocumentFragment();  /* mai puține becuri pe mobil */
+    var blinkEvery = mob ? 5 : 6;                                     /* mai rar clipesc pe mobil */
     for (var i = 0; i < N; i++) {
         var t = (i + 0.5) / N;
         var x = t * 100;                                   /* poziție X în % */
         var y = 8 + 480 * t * (1 - t);                     /* arc mai lasat: 8px la margini, ~128px la centru */
         var b = document.createElement("span");
-        b.className = "xm-bulb" + ((i + 1) % 6 === 0 ? " blink" : "");
+        b.className = "xm-bulb" + ((i + 1) % blinkEvery === 0 ? " blink" : "");
         b.style.setProperty("--bx", x + "%");
         b.style.setProperty("--by", (y + 4) + "px");
         b.style.setProperty("--bc", colors[i % 4]);
@@ -2100,10 +2165,13 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
 /* ═══ Stele care clipesc + stele căzătoare (ca în codul de referință) ═══ */
 (function () {
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var mob = !!(window.LOW_POWER);
     var starsEl = document.getElementById("bgStars");
     if (!starsEl) return;
     var twinkleClasses = ["twinkle-slow", "twinkle-med", "twinkle-fast"];
-    var STAR_COUNT = 220;
+    /* Pe mobil: mai puține stele (55 vs 220) și mai puține clipesc (15% vs 60%) */
+    var STAR_COUNT = mob ? 55 : 220;
+    var twinkleChance = mob ? 0.15 : 0.6;
     var frag = document.createDocumentFragment();
     for (var i = 0; i < STAR_COUNT; i++) {
         var s = document.createElement("div");
@@ -2116,21 +2184,22 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
         var baseOp = 0.15 + Math.random() * 0.3;
         s.style.setProperty("--base-opacity", baseOp);
         s.style.setProperty("--peak-opacity", Math.min(baseOp + 0.5 + Math.random() * 0.3, 1));
-        if (!reduce && Math.random() < 0.6) {
+        if (!reduce && Math.random() < twinkleChance) {
             s.classList.add(twinkleClasses[Math.floor(Math.random() * 3)]);
             s.style.animationDelay = (Math.random() * 6) + "s";
         } else {
             s.style.opacity = baseOp;
         }
-        if (size >= 2) {
+        /* Pe mobil: doar stelele mari au box-shadow (scump pe GPU) */
+        if (!mob && size >= 2) {
             s.style.boxShadow = "0 0 " + (2 + Math.random() * 3) + "px rgba(180,190,255,0.45)";
         }
         frag.appendChild(s);
     }
     starsEl.appendChild(frag);
 
-    /* stele căzătoare ocazionale */
-    if (reduce) return;
+    /* stele căzătoare ocazionale — doar pe desktop (scump pe mobil) */
+    if (reduce || mob) return;
     var shootEl = document.getElementById("shootingStars");
     if (!shootEl) return;
     function spawnShootingStar() {
@@ -2155,6 +2224,64 @@ window.drawSantaCtx=drawSantaCtx;window.drawBearCtx=drawBearCtx;window.drawGiftC
     }
     setTimeout(function () { spawnShootingStar(); scheduleShoot(); }, 1500 + Math.random() * 1500);
     setTimeout(function () { spawnShootingStar(); scheduleShoot2(); }, 3000 + Math.random() * 2000);
+})();
+</script>
+
+<script>
+/* ═══ Watchdog FPS: dacă apare lag pe orice dispozitiv, activează automat modul econom ═══ */
+(function () {
+    if (document.documentElement.classList.contains("low-power")) return;  /* deja activ */
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var frames = 0, start = performance.now(), done = false;
+    function tick(t) {
+        if (done) return;
+        frames++;
+        if (t - start >= 2500) {                        /* măsoară 2.5s */
+            var fps = frames / ((t - start) / 1000);
+            if (fps < 40) {                              /* sub 40fps = lag */
+                window.LOW_POWER = true;
+                document.documentElement.classList.add("low-power");
+                /* oprește stelele căzătoare dacă au pornit */
+                var ss = document.getElementById("shootingStars");
+                if (ss) ss.innerHTML = "";
+            }
+            done = true;
+            return;
+        }
+        requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+})();
+</script>
+
+<script>
+/* ═══ Buton ECO — comutare mod economie drastic (manual, cu memorare) ═══ */
+(function () {
+    var btn = document.getElementById("ecoBtn");
+    if (!btn) return;
+    /* restaurare preferință */
+    try {
+        if (localStorage.getItem("xm-eco") === "1") {
+            document.documentElement.classList.add("eco-on");
+            btn.querySelector(".eco-dot").style.background = "#7fe07f";
+        }
+    } catch (e) {}
+    function applyEco(on) {
+        var root = document.documentElement;
+        if (on) root.classList.add("eco-on"); else root.classList.remove("eco-on");
+        try { localStorage.setItem("xm-eco", on ? "1" : "0"); } catch (e) {}
+        /* oprește stelele căzătoare instant */
+        var ss = document.getElementById("shootingStars");
+        if (ss && on) ss.innerHTML = "";
+        /* reconstruiește scena de iarnă ca să reapară/să dispară becurile de pe omul de zăpadă */
+        if (window.__xmBuild) {
+            try { window.__xmBuild(); } catch (e) {}
+        }
+    }
+    btn.addEventListener("click", function () {
+        var on = !document.documentElement.classList.contains("eco-on");
+        applyEco(on);
+    });
 })();
 </script>
 
